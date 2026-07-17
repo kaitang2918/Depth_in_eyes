@@ -2,7 +2,10 @@
 
 **Version:** 1.0  
 **Date:** January 2026  
-**Author:** LIU Kai
+**Author:** LIU Kai, et al.
+**Organization**: 
+1. Department of Computer Science, City University of Hong Kong
+2. Joint Shantou International Eye Center of The Shantou University & The Chinese University of Hong Kong
 
 ---
 
@@ -858,8 +861,8 @@ If you use this pipeline in your research, please cite:
 ```bibtex
 @article{depth_quality_assessment_2026,
   title={Automated Quality Assessment for Fundus Image Depth Estimation},
-  author={Your Name},
-  journal={Your Journal},
+  author={LIU Kai, et al},
+  journal={IEEE TMI},
   year={2026}
 }
 ```
