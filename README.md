@@ -14,15 +14,10 @@
 ## 📋 Table of Contents
 
 1. [Overview](#overview)
-2. [Pipeline Components](#pipeline-components)
-3. [Quality Metrics](#quality-metrics)
-4. [Installation & Requirements](#installation--requirements)
-5. [Quick Start](#quick-start)
-6. [Detailed Usage](#detailed-usage)
-7. [Output Files](#output-files)
-8. [Advanced Configuration](#advanced-configuration)
-9. [Troubleshooting](#troubleshooting)
-10. [Examples](#examples)
+2. [Installation & Requirements](#installation--requirements)
+3. [Quick Start](#quick-start)
+4. [Troubleshooting](#troubleshooting)
+5. [Examples](#examples)
 
 ---
 
@@ -40,34 +35,6 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
 1. **Depth Estimation** with ensemble TTA (multiple augmented predictions per image)
 2. **Quality Assessment** using confidence and smoothness metrics
 
----
-
-## 🧩 Pipeline Components
-
-### 1. Depth Estimation Module
-
-- **Model**: DepthAnything V2 (ViT-B encoder)
-- **Input Size**: 256×256 pixels
-- **Augmentations**:
-  - multiple augmentations (GaussNoise, GaussianBlur, BrightnessContrast, etc.)
-  - 1 mandatory polar coordinate transformation
-- **Ensemble**: Mean aggregation across depth predictions
-
-### 2. Quality Assessment Module
-
-#### Quality Metrics:
-- **Confidence Score** (weight: 0.9): Measures ensemble agreement via variance
-  - Formula: `1 / (1 + α × σ²)` where α=1.0
-  - Higher values indicate more consistent predictions
-  
-- **Edge-Aware Smoothness** (weight: 0.1): Penalizes artifacts while allowing natural edges
-  - Formula: `1 / (1 + β × TV_edge_aware)` where β=15.0
-  - Uses Sobel edge detection with threshold=0.1
-  
-- **Combined Score**: Weighted sum of confidence (90%) and smoothness (10%)
-
-
----
 
 
 ---
