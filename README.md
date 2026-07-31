@@ -3,6 +3,8 @@
 **Version:** 1.0  
 **Date:** January 2026  
 **Author:** LIU Kai, et al.
+
+
 **Organization**: 
 1. Department of Computer Science, City University of Hong Kong
 2. Joint Shantou International Eye Center of The Shantou University & The Chinese University of Hong Kong
@@ -42,7 +44,7 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
 
 ## 🧩 Pipeline Components
 
-### 1. Depth Estimation Module (`run_with_quality.py`)
+### 1. Depth Estimation Module
 
 - **Model**: DepthAnything V2 (ViT-B encoder)
 - **Input Size**: 256×256 pixels
@@ -64,11 +66,6 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
   
 - **Combined Score**: Weighted sum of confidence (90%) and smoothness (10%)
 
-### 3. Analysis Module (`analyze_*_dataset.py`)
-
-Generates:
-- Comprehensive statistics (mean, std, median, quartiles, CV, skewness, kurtosis)
-- Quality classification (Excellent ≥0.75, Good 0.65-0.75, Fair 0.55-0.65, Poor <0.55)
 
 ---
 
@@ -142,20 +139,6 @@ python run_quality_pipeline.py \
     --output /path/to/results/MY_DATASET_Quality
 ```
 
-### What Happens
-
-1. ✅ Validates input directory and counts images
-2. ✅ Creates output directories
-3. ✅ Processes all images with depth estimation + quality assessment
-4. ✅ Generates analysis scripts (dataset-specific)
-5. ✅ Runs statistical analysis
-6. ✅ Exports results to CSV, JSON, TXT, PNG
-
-### Expected Runtime
-
-- **Processing**: ~0.15-0.25 seconds per image (with GPU)
-- **Analysis**: <30 seconds for most datasets
-- **Total**: ~1-2 minutes for 500 images
 
 ---
 
@@ -188,18 +171,6 @@ PYTHON_BIN="/path/to/python"  # Optional
 ```
 
 
-#### 2. Batch Processing (`batch_process_example.sh`)
-
-**Purpose**: Process multiple datasets in sequence
-
-**Usage**:
-```bash
-# 1. Edit dataset list in script
-nano batch_process_example.sh
-
-# 2. Run batch processing
-./batch_process_example.sh
-```
 
 ---
 
@@ -294,12 +265,7 @@ Smoothness Score: 0.9351
 - Color heatmap showing prediction uncertainty
 - Blue/green = high confidence, Yellow/red = low confidence
 
-#### 4. CSV Export (`*_quality_scores.csv`)
-```csv
-sample,combined_score,confidence_score,smoothness_score,quality_level
-image001,0.684200,0.649100,0.935100,Good
-image002,0.756300,0.723400,0.952900,Excellent
-...
+
 ```
 
 ---
@@ -567,33 +533,6 @@ python run_quality_pipeline.py \
   - Consider re-acquisition
   - Investigate systematic issues if many samples are poor
 
-### Statistical Analysis
-
-#### Mean Score
-- **Dataset-level quality indicator**
-- Compare across datasets to identify systematic differences
-- REFUGE typically shows higher mean (0.68) than ORIGA (0.59)
-
-#### Standard Deviation
-- **Consistency indicator**
-- Low std (0.05-0.06): Uniform quality across dataset
-- High std (>0.08): Mixed quality, needs careful review
-
-#### Quality Distribution
-- **Ideal distribution**: Most samples in Good/Fair categories
-- **Red flags**:
-  - >30% Poor quality → Systematic acquisition issues
-  - <5% Excellent → Suboptimal imaging conditions
-  - Bimodal distribution → Mixed sources or conditions
-
-#### Correlation Analysis
-- **Confidence vs Smoothness**: Typically weak negative correlation (-0.2 to -0.3)
-  - This is expected: uncertain predictions may appear smoother due to averaging
-- **Confidence vs Combined**: Very strong correlation (>0.99)
-  - Shows confidence is the dominant factor in combined score
-- **Smoothness vs Combined**: Weak correlation
-  - Smoothness acts as a secondary refinement metric
-
 ---
 
 ## 🔄 Reusing for New Datasets
@@ -736,10 +675,10 @@ When reporting issues, please include:
 If you use this pipeline in your research, please cite:
 
 ```bibtex
-@article{depth_quality_assessment_2026,
-  title={Automated Quality Assessment for Fundus Image Depth Estimation},
+@article{Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks,
+  title={Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks},
   author={LIU Kai, et al},
-  journal={IEEE TMI},
+  journal={IEEE Trans},
   year={2026}
 }
 ```
