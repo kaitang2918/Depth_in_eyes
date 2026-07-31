@@ -656,7 +656,7 @@ Also cite the DepthAnything V2 model:
 
 ## 📄 License
 
-This pipeline is provided under the same license as the Depth-Anything-serials project.
+This pipeline is provided under the Apache-2.0 license.
 
 ---
 
