@@ -32,9 +32,8 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
 
 ### What It Does
 
-1. **Depth Estimation** with ensemble Training-time and Test-time adaptation
-2. **Quality Assessment** using confidence and smoothness metrics
-
+1. **Depth Estimation** with multi-view augmentation consistency
+2. **boost retinal analysis tasks** with reliable depth.
 
 ---
 
