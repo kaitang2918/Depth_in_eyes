@@ -1,693 +1,432 @@
-# Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks
+# Depth in Eyes
 
-**Version:** 1.0  
-**Date:** January 2026  
-**Author:** LIU Kai, et al.
+**Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks**
 
+This repository provides a monocular depth-estimation pipeline for retinal
+fundus images. It supports multi-view inference, polar transformation, depth
+visualization, and optional confidence/smoothness-based quality assessment.
 
-**Organization**: 
-1. Department of Computer Science, City University of Hong Kong
-2. Joint Shantou International Eye Center of The Shantou University & The Chinese University of Hong Kong
+> **Research use only.** This project is not a medical device and must not be
+> used as the sole basis for diagnosis or clinical decisions.
 
----
+## Features
 
-## 📋 Table of Contents
+- Depth prediction zero-shot model: (Depth Anything： where the
+  corresponding checkpoint is available).
+- Batch inference on images in a directory.
+- Augmentations and ensemble aggregation (`mean` or `median`).
+- Optional polar transformation for circular fundus structures.
+- Optional background masking.
+- Per-image depth maps and quality scores.
+- Optional confidence, smoothness, and combined quality-map visualizations.
+- A demo for interactive single-image prediction.
 
-1. [Overview](#overview)
-2. [Installation & Requirements](#installation--requirements)
-3. [Quick Start](#quick-start)
-4. [Troubleshooting](#troubleshooting)
-5. [Examples](#examples)
+## Repository layout
 
----
+```text
+.
+├── run.py                    # Batch depth estimation and quality assessment
+├── run_depth_estimation.sh   # Configurable shell wrapper
+├── app.py                    # Gradio interactive demo
+├── requirements.txt          # Main Python dependencies
+├── checkpoints/              # Depth Anything V2 checkpoints
+├── Depth_LM/                 # Model implementation used by run.py
+├── metric_depth/             # Metric-depth utilities
+└── assets/examples/          # Demo example images
+```
 
-## 🎯 Overview
+## Requirements
 
-This automated pipeline provides end-to-end depth estimation from fundus images to Boosting Retinal Image Analysis Tasks. 
+- Python 3.8 or newer
+- PyTorch and torchvision
+- A CUDA-capable GPU is recommended for practical batch processing.
+- CPU and Apple MPS inference may work through PyTorch, but will be slower.
+- Sufficient disk space for generated depth maps and visualizations.
 
-### Key Features
-
-- 📊 **Quality Metrics**: Confidence scores + Edge-aware smoothness
-- 🔄 **Multi-view Augmentation**: multiple augmentations + polar transformation
-
-### What It Does
-
-1. **Depth Estimation** with multi-view augmentation consistency
-2. **boost retinal analysis tasks** with reliable depth.
-
----
-
-## 📦 Installation & Requirements
-
-### Python Dependencies
+Install the dependencies from the repository root:
 
 ```bash
-# Core dependencies
-torch>=2.0.0
-torchvision
-opencv-python
-numpy
-matplotlib
-scipy
-albumentations
-Pillow
+python -m venv .venv
 
-# DepthAnything V2 model
-# (Already included in the repository)
+# Linux/macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+# .\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-### Installation
+For a CUDA installation, install a PyTorch build matching the CUDA version on
+your system before installing the remaining dependencies. See the
+[official PyTorch installation guide](https://pytorch.org/get-started/locally/).
+
+## Model checkpoints
+
+The batch pipeline loads checkpoints from `checkpoints/` using the following
+naming convention:
+
+```text
+checkpoints/depth_anything_v2_<encoder>.pth
+```
+
+For example, the `vitb` model is loaded from:
+
+```text
+checkpoints/depth_anything_v2_vitb.pth
+```
+
+The repository currently contains `vits`, `vitb`, and `vitl` checkpoints.
+Select an encoder whose checkpoint is present before starting inference.
+
+The model implementation is based on
+[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2).
+Please follow the model repository's license and usage requirements.
+
+## Quick start
+
+### Batch inference with the Python script
+
+Run from the repository root:
 
 ```bash
-# Navigate to the Depth-Anything-V2-main directory
-cd /path/to/Depth-Anything-V2-main/
-
-# The Automated_Quality_Assessment_Pipeline directory contains:
-# - run_quality_pipeline.py (main script)
-# - README.md (this file)
+python run.py \
+    --encoder vitb \
+    --img-path /path/to/fundus_images \
+    --outdir /path/to/results \
+    --input-size 256 \
+    --seed 14 \
+    --num-augmentations 3 \
+    --ensemble-method mean \
+    --use-polar \
+    --compute-quality \
+    --save-sub-quality-maps \
+    --save-quality-summary
 ```
 
+Replace `/path/to/fundus_images` and `/path/to/results` with paths on your
+system. On Windows, quote paths containing spaces:
 
----
+```powershell
+python run.py `
+    --encoder vitb `
+    --img-path "D:\data\fundus_images" `
+    --outdir "D:\results\fundus_depth"
+```
 
-## 🚀 Quick Start
+The output directory is created automatically. The script processes supported
+image files directly inside `--img-path`; it does not recursively search
+subdirectories.
 
-### Basic Usage
+### Use the shell wrapper
 
-**Method 1: Easy Script (Recommended for Beginners)** 
-
-Edit the configuration and run:
+`run_depth_estimation.sh` contains dataset paths and processing options in one
+place. Edit at least `PYTHON_ENV`, `DATASET`, and the corresponding image/output
+paths before running:
 
 ```bash
-# 1. Edit parameters (dataset name, paths)
-nano run_single_dataset.sh
-
-# 2. Run the script
-./run_single_dataset.sh
+chmod +x run_depth_estimation.sh
+bash run_depth_estimation.sh
 ```
 
-**Method 2: Command Line (Advanced Users)**
+Supported dataset labels in the wrapper include `G1020`, `ORIGA`, `PAPILA`,
+`REFUGE`, and `CUSTOM`. The paths in the wrapper are examples for the original
+development environment and should be changed for your machine.
 
-Process a new dataset with one command:
+### Interactive Gradio demo
+
+The demo loads the `vitl` checkpoint by default:
 
 ```bash
-python run_quality_pipeline.py \
-    --dataset MY_DATASET \
-    --img-path /path/to/images \
-    --output /path/to/results/MY_DATASET_Quality
+python app.py
 ```
 
+Open the local URL printed by Gradio in a browser. The demo accepts one image
+at a time and provides a slider comparison, an 8-bit grayscale depth map, and
+a 16-bit raw output. To use another encoder, update `encoder` in `app.py` and
+make sure the matching checkpoint exists.
 
----
+## Input data
 
-## 📖 Detailed Usage
+Place images in a single directory:
 
-### Convenience Scripts
-
-For easier usage, two shell scripts are provided:
-
-#### 1. Single Dataset Processing (`run_single_dataset.sh`) 
-
-**Purpose**: Process one dataset by editing configuration in the script (no long command-line typing)
-
-**Usage**:
-```bash
-# 1. Edit configuration at top of script
-nano run_single_dataset.sh
-
-# Edit these variables:
-DATASET_NAME="YOUR_DATASET"
-IMG_PATH="/path/to/images"
-OUTPUT_DIR="/path/to/results"
-ANALYSIS_OUTPUT_DIR=""  # Optional
-PYTHON_BIN="/path/to/python"  # Optional
-
-# 2. Run script
-./run_single_dataset.sh
-
-# 3. Confirm when prompted
-```
-
-
-
----
-
-### Command-Line Arguments
-
-```bash
-python run_quality_pipeline.py [OPTIONS]
-```
-
-#### Required Arguments
-
-| Argument | Description | Example |
-|----------|-------------|---------|
-| `--dataset` | Dataset name (used for file naming) | `REFUGE`, `ORIGA`, `NEW_DATASET` |
-| `--img-path` | Path to input images directory | `/data/REFUGE/images` |
-| `--output` | Output directory for all results | `/results/REFUGE_Quality` |
-
-#### Optional Arguments
-
-| Argument | Description | Default | Example |
-|----------|-------------|---------|---------|
-| `--analysis-output` | Separate directory for analysis results | Same as `--output` | `/analysis/REFUGE` |
-| `--python-bin` | Path to Python interpreter | System python | `/opt/python3.11/bin/python` |
-
-### Input Requirements
-
-#### Image Directory Structure
-
-```
-img-path/
+```text
+images/
 ├── image001.jpg
-├── image002.jpg
-├── image003.png
+├── image002.png
+├── image003.tif
 └── ...
 ```
 
-**Supported formats**: JPG, JPEG, PNG, BMP, TIF, TIFF (case-insensitive)
+Supported extensions are `.jpg`, `.jpeg`, `.png`, `.bmp`, `.tif`, and `.tiff`
+(case-insensitive). Images should be retinal fundus images with reasonable
+exposure and focus. The pipeline accepts different input resolutions and
+resizes images internally according to `--input-size`.
 
-**Image requirements**:
-- Fundus images (color or grayscale)
-- Reasonable quality (not too blurry or dark)
-- Any resolution (will be resized to 518×518 internally)
+## Command-line options
 
----
+The complete parser is defined in `run.py`. The most commonly used options are
+listed below.
 
-## Output Files
+### General options
 
-### Directory Structure
+| Option | Description | Default |
+| --- | --- | --- |
+| `--img-path` | Directory containing input images | Project-specific default |
+| `--outdir` | Root output directory | Project-specific default |
+| `--encoder` | `vits`, `vitb`, `vitl`, or `vitg` | `vitb` |
+| `--input-size` | Inference input size | `256` |
+| `--seed` | Random seed | `14` |
+| `--pred-only` | Keep prediction-only display behavior | Disabled |
+| `--grayscale` | Disable color visualization | Disabled |
 
-```
-output_dir/
-├── Depth_Anything_V2/
-│   └── vitb_ensemble3_polar_mean/
-│       ├── image001_depth.png          # Depth map (grayscale)
-│       ├── image001_quality.txt        # Quality scores (text)
-│       ├── image001_confidence.png     # Confidence map (heatmap)
-│       ├── image002_depth.png
-│       └── ...
-└── DATASET_processing_20260130_123456.log  # Processing log
-```
+### Ensemble and geometric options
 
-### Analysis Results (in analysis_output_dir)
+| Option | Description | Default |
+| --- | --- | --- |
+| `--num-augmentations` | Number of augmented views | `5` |
+| `--ensemble-method` | Combine views with `mean` or `median` | `mean` |
+| `--use-polar` | Add a polar-transformed branch | Disabled |
+| `--polar-center-method` | `center` or `brightness` | `center` |
+| `--mask-background` | Mask dark background regions | Disabled |
+| `--bg-threshold` | Background intensity threshold | `10` |
 
-```
-analysis_output_dir/
-├── analyze_dataset_dataset.py              # Auto-generated analysis script
-├── export_dataset_scores.py                # Auto-generated export script
-├── DATASET_quality_scores_20260130.csv     # All scores in CSV format
-├── DATASET_Analysis_Report_20260130.txt    # Detailed text report
-├── DATASET_poor_quality_samples_20260130.txt  # Poor quality list
-├── dataset_quality_analysis_20260130.json  # Complete JSON export
-├── dataset_quality_analysis_visualization_20260130.png  # 6-panel figure
-└── dataset_quality_report_20260130.txt     # Concise text report
-```
+### Quality-assessment options
 
-### File Descriptions
+Quality assessment is disabled unless `--compute-quality` is provided.
 
-#### 1. Depth Maps (`*_depth.png`)
-- Grayscale depth estimation
-- Darker = closer, Brighter = farther
-- Resolution: original image size
+| Option | Description | Default |
+| --- | --- | --- |
+| `--compute-quality` | Compute confidence and smoothness scores | Disabled |
+| `--use-edge-aware` | Use edge-aware smoothness | Disabled |
+| `--quality-alpha` | Confidence sensitivity | `1.0` |
+| `--quality-beta` | Smoothness sensitivity | `15.0` |
+| `--edge-threshold` | Edge threshold for edge-aware scoring | `0.1` |
+| `--confidence-weight` | Weight of confidence score | `0.6` |
+| `--smoothness-weight` | Weight of smoothness score | `0.4` |
+| `--save-quality-viz` | Save legacy quality visualizations | Disabled |
+| `--save-sub-quality-maps` | Save confidence and smoothness maps | Disabled |
+| `--save-quality-summary` | Save `quality_summary.csv` | Disabled |
 
-#### 2. Quality Scores (`*_quality.txt`)
-```
-Quality Scores:
-Combined Score: 0.6842
-Confidence Score: 0.6491
-Smoothness Score: 0.9351
-```
+### Pixel-level quality maps
 
-#### 3. Confidence Maps (`*_confidence.png`)
-- Color heatmap showing prediction uncertainty
-- Blue/green = high confidence, Yellow/red = low confidence
-
-
-```
-
----
-
-## Advanced Configuration
-
-### Modifying Processing Parameters
-
-The pipeline uses optimized parameters by default. To modify them, edit the `params` dictionary in `run_quality_pipeline.py`:
-
-```python
-self.params = {
-    'encoder': 'vitb',              # Model size: vitb, vitl, vits
-    'num_augmentations': 3,         # Number of pixel augmentations (0-10)
-    'confidence_weight': 0.9,       # Weight for confidence score (0-1)
-    'smoothness_weight': 0.1,       # Weight for smoothness score (0-1)
-    'alpha': 1.0,                   # Confidence sensitivity
-    'beta': 15.0,                   # Smoothness sensitivity
-    'edge_threshold': 0.1,          # Edge detection threshold
-    'seed': 14                      # Random seed for reproducibility
-}
-```
-
-### Processing Only (Skip Analysis)
-
-If you only want to run depth estimation without analysis:
-
-```python
-pipeline = QualityAssessmentPipeline(...)
-pipeline.run_depth_estimation()
-# Skip analysis and export steps
-```
-
-### Batch Processing Multiple Datasets
-
-Create a shell script:
+These options require `--compute-quality`:
 
 ```bash
-#!/bin/bash
+python run.py \
+    --img-path /path/to/images \
+    --outdir ./results \
+    --compute-quality \
+    --compute-quality-map \
+    --save-quality-map-viz \
+    --quality-map-conf-weight 0.9 \
+    --quality-map-smooth-weight 0.1
+```
 
-datasets=("REFUGE" "ORIGA" "PAPILA" "G1020")
-base_img="/data"
-base_out="/results"
+## Output files
 
-for dataset in "${datasets[@]}"; do
-    echo "Processing $dataset..."
-    python run_quality_pipeline.py \
-        --dataset $dataset \
-        --img-path $base_img/$dataset/images \
-        --output $base_out/${dataset}_Quality_Assessment
+The script creates a model-specific directory below `--outdir`. Its name
+contains the encoder and enabled ensemble/masking settings. Typical outputs
+include:
+
+```text
+results/
+└── Depth_Anything_V2/
+    └── vitb_ensemble3_polar_mean/
+        ├── image001_gray.png
+        ├── image001_color.png
+        ├── image001_combined.png
+        ├── image001_quality.txt
+        ├── image001_confidence_map.png
+        ├── image001_smoothness_map.png
+        ├── image001_quality_map.png
+        └── quality_summary.csv
+```
+
+Only files associated with enabled options are written.
+
+### File descriptions
+
+- `*_gray.png`: normalized grayscale depth visualization.
+- `*_color.png`: colorized depth visualization.
+- `*_combined.png`: combined visualization for quick inspection.
+- `*_quality.txt`: per-image confidence, smoothness, and combined scores.
+- `*_confidence_map.png` / `*_confidence_map.npy`: confidence map, when
+  requested.
+- `*_smoothness_map.png` / `*_smoothness_map.npy`: smoothness map, when
+  requested.
+- `*_quality_map.png` / `*_quality_map.npy`: pixel-level combined quality map,
+  when requested.
+- `quality_summary.csv`: one-row-per-image summary, when requested.
+
+Depth values are relative predictions from a monocular model. They should not
+be interpreted as metric physical distances without additional calibration.
+
+## Interpreting quality scores
+
+The combined score is intended as a research-oriented filtering signal, not a
+clinical measurement. A simple project-level interpretation is:
+
+| Combined score | Suggested interpretation |
+| --- | --- |
+| `>= 0.75` | High quality; usually suitable for downstream research |
+| `0.65–0.75` | Good quality; inspect samples for critical experiments |
+| `0.55–0.65` | Fair quality; review before use |
+| `< 0.55` | Poor quality; flag for manual inspection or exclusion |
+
+Scores can be affected by illumination, blur, artifacts, field of view, and
+the selected model/configuration. Always inspect the original image and
+visualizations before filtering a dataset.
+
+## Common workflows
+
+### Quick test on a small subset
+
+```bash
+python run.py \
+    --encoder vits \
+    --img-path ./test_images \
+    --outdir ./test_results \
+    --input-size 256 \
+    --num-augmentations 1
+```
+
+This is useful for checking paths, checkpoint availability, and dependencies
+before processing a large dataset.
+
+### Faster inference
+
+- Use `vits` instead of a larger encoder.
+- Reduce `--input-size`.
+- Set `--num-augmentations 1`.
+- Disable `--use-polar` and quality options when they are not needed.
+
+### More robust research inference
+
+- Use a larger available encoder.
+- Increase `--num-augmentations`.
+- Keep the random `--seed` fixed for reproducibility.
+- Compare `mean` and `median` aggregation on a validation subset.
+- Save quality maps for manual inspection.
+
+### Processing several datasets
+
+Run the command once for each dataset, using separate output directories:
+
+```bash
+for dataset in REFUGE ORIGA PAPILA G1020; do
+    python run.py \
+        --encoder vitb \
+        --img-path "/data/${dataset}/images" \
+        --outdir "/results/${dataset}" \
+        --input-size 256 \
+        --num-augmentations 3 \
+        --use-polar \
+        --compute-quality \
+        --save-quality-summary
 done
 ```
 
----
+Keep the input and output directories separate to avoid overwriting results.
+For very large datasets, process smaller subsets and retain the generated
+configuration, logs, and seed information.
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-### Common Issues
+### `No module named ...`
 
-#### 1. "No images found in directory"
+Activate the intended virtual environment and install `requirements.txt`.
+For PyTorch installation problems, use the installation command generated by
+the [PyTorch selector](https://pytorch.org/get-started/locally/).
 
-**Cause**: Unsupported file format or wrong directory path
+### Checkpoint not found
 
-**Solution**:
-- Check directory path is correct
-- Verify images have supported extensions (.jpg, .png, etc.)
-- Ensure images are directly in the directory (not in subdirectories)
+Confirm that the selected encoder has a file with the expected name:
 
-#### 2. "CUDA out of memory"
+```text
+checkpoints/depth_anything_v2_<encoder>.pth
+```
 
-**Cause**: GPU memory insufficient for batch processing
+Run the command from the repository root, or update the checkpoint path in the
+corresponding Python file if the project is deployed elsewhere.
 
-**Solution**:
-- Reduce image resolution before processing
-- Process smaller batches
-- Use CPU mode (will be slower)
+### No images are processed
 
-#### 3. "Processing script not found"
+Check that:
 
-**Cause**: Pipeline cannot find `run_with_quality.py` in `quality_metrics_dev/`
+1. `--img-path` is the directory containing the images, not its parent.
+2. Files use one of the supported extensions.
+3. Images are directly in that directory rather than nested in subfolders.
+4. The directory is readable by the current user.
 
-**Solution**:
-- Ensure you're running from the correct directory
-- Check that `quality_metrics_dev/run_with_quality.py` exists
-- Verify file paths in the pipeline script
+### CUDA out-of-memory
 
-#### 4. Analysis shows very low quality scores
+- Use `vits`.
+- Lower `--input-size`.
+- Reduce `--num-augmentations`.
+- Close other GPU processes.
+- Run on CPU only if the longer runtime is acceptable.
 
-**Possible reasons**:
-- Images are too dark or too bright
-- Images contain significant artifacts
-- Resolution is too low
-- Images are not fundus images
+### Very low quality scores
 
-**Investigation**:
-- Check confidence maps to see uncertainty regions
-- Review poor quality samples list
-- Manually inspect flagged images
+Inspect the original images and quality maps. Common causes include severe
+blur, over/underexposure, black borders, unusual field of view, compression
+artifacts, or a mismatch between the selected model and dataset.
 
-### Performance Optimization
+### Outputs are overwritten
 
-#### For Large Datasets (>1000 images)
+Use a unique `--outdir` for each dataset and experiment. Keep the encoder,
+augmentation count, seed, and important options in the experiment name or a
+separate record.
 
-1. **Use permanent storage** to avoid data loss:
-   ```bash
-   --output /permanent/storage/path
-   ```
+## Reproducibility
 
-2. **Monitor progress** by checking log file:
-   ```bash
-   tail -f DATASET_processing_*.log
-   ```
-
-3. **Process in stages** if system resources are limited:
-   - Process depth estimation first
-   - Run analysis separately
-
-#### For Multiple Runs
-
-- Set `--analysis-output` to a shared directory to consolidate reports
-- Use descriptive dataset names to avoid confusion
-- Keep log files for troubleshooting
-
----
-
-## 📚 Examples
-
-### Example 1: Basic Usage
-
-Process REFUGE dataset:
+The default seed is `14`. Set it explicitly when comparing experiments:
 
 ```bash
-python run_quality_pipeline.py \
-    --dataset REFUGE \
-    --img-path /home/user/data/REFUGE/images \
-    --output /home/user/results/REFUGE_Quality
+python run.py \
+    --img-path ./images \
+    --outdir ./results/seed14 \
+    --seed 14
 ```
 
-**Expected output**:
-```
-Found 1200 images in /home/user/data/REFUGE/images
-Output directory: /home/user/results/REFUGE_Quality
-Analysis results: /home/user/results/REFUGE_Quality
-
-STEP 1: DEPTH ESTIMATION WITH QUALITY ASSESSMENT
-Processing 1200 images...
-Progress 1/1200: image001.jpg
-...
-✓ Depth estimation complete in 5.42 minutes
-
-STEP 2: CREATING ANALYSIS SCRIPTS
-✓ Created analysis script: analyze_refuge_dataset.py
-✓ Created export script: export_refuge_scores.py
-
-STEP 3: RUNNING QUALITY ANALYSIS
-...
-✓ Analysis complete
-
-STEP 4: EXPORTING RESULTS TO CSV
-...
-✓ Export complete
-
-PIPELINE COMPLETE
-✓ Dataset: REFUGE
-✓ Images processed: 1200
-✓ Depth maps: /home/user/results/REFUGE_Quality/Depth_Anything_V2/vitb_ensemble3_polar_mean
-✓ Analysis results: /home/user/results/REFUGE_Quality
-```
-
-### Example 2: Separate Analysis Directory
-
-Process ORIGA with analysis results in different location:
-
-```bash
-python run_quality_pipeline.py \
-    --dataset ORIGA \
-    --img-path /data/ORIGA/All/images \
-    --output /results/ORIGA_Depth_Maps \
-    --analysis-output /analysis_reports/ORIGA
-```
-
-**Use case**: Keep depth maps on fast storage, analysis reports on network storage
-
-### Example 3: Custom Python Environment
-
-Process G1020 with conda environment:
-
-```bash
-python run_quality_pipeline.py \
-    --dataset G1020 \
-    --img-path /data/G1020/images \
-    --output /results/G1020_Quality \
-    --python-bin /home/user/miniconda3/envs/depth/bin/python
-```
-
-**Use case**: Use specific Python version or isolated environment
-
-### Example 4: Quick Quality Check
-
-For a small test set (50 images):
-
-```bash
-# Create test directory with 50 samples
-mkdir -p /data/test_samples
-cp /data/REFUGE/images/*.jpg /data/test_samples/ | head -50
-
-# Run pipeline
-python run_quality_pipeline.py \
-    --dataset TEST_RUN \
-    --img-path /data/test_samples \
-    --output /tmp/test_results
-```
-
-**Expected runtime**: <1 minute
-
----
-
-## 📊 Interpreting Results
-
-### Quality Score Interpretation
-
-#### High-Quality Samples (Combined ≥ 0.75)
-- **Characteristics**:
-  - Clear fundus images with good contrast
-  - Well-defined optic disc and vessels
-  - Minimal artifacts or noise
-  - Consistent depth predictions across augmentations
-  
-- **Recommended use**: 
-  - Training data for downstream tasks
-  - Gold standard for comparison
-  - Clinical decision support
-
-#### Good Quality Samples (0.65 ≤ Combined < 0.75)
-- **Characteristics**:
-  - Acceptable image quality
-  - Some minor artifacts or noise
-  - Generally consistent predictions
-  
-- **Recommended use**:
-  - Suitable for most analysis tasks
-  - Can be used for training with data augmentation
-  - May need visual inspection for critical applications
-
-#### Fair Quality Samples (0.55 ≤ Combined < 0.65)
-- **Characteristics**:
-  - Moderate quality issues
-  - Some prediction uncertainty
-  - May have lighting or focus problems
-  
-- **Recommended use**:
-  - Review before using in critical applications
-  - Consider re-acquisition if possible
-  - Use with caution for training
-
-#### Poor Quality Samples (Combined < 0.55)
-- **Characteristics**:
-  - Significant quality issues
-  - High prediction uncertainty
-  - May have severe artifacts, blur, or exposure problems
-  
-- **Recommended action**:
-  - Exclude from analysis
-  - Flag for manual review
-  - Consider re-acquisition
-  - Investigate systematic issues if many samples are poor
-
----
-
-## Reusing for New Datasets
-
-### Step-by-Step Guide
-
-1. **Prepare your images**:
-   ```bash
-   # Organize images in a single directory
-   ls /path/to/NEW_DATASET/images/
-   # Should show: image1.jpg, image2.jpg, ...
-   ```
-
-2. **Run the pipeline**:
-   ```bash
-   python Automated_Quality_Assessment_Pipeline/run_quality_pipeline.py \
-       --dataset NEW_DATASET \
-       --img-path /path/to/NEW_DATASET/images \
-       --output /path/to/results/NEW_DATASET_Quality
-   ```
-
-3. **Wait for completion** (monitor log file):
-   ```bash
-   tail -f /path/to/results/NEW_DATASET_Quality/NEW_DATASET_processing_*.log
-   ```
-
-4. **Review results**:
-   ```bash
-   # Check analysis report
-   cat /path/to/results/NEW_DATASET_Quality/NEW_DATASET_Analysis_Report_*.txt
-   
-   # View visualization
-   xdg-open /path/to/results/NEW_DATASET_Quality/new_dataset_quality_analysis_visualization_*.png
-   
-   # Check poor quality samples
-   cat /path/to/results/NEW_DATASET_Quality/NEW_DATASET_poor_quality_samples_*.txt
-   ```
-
-### Template for Batch Processing
-
-Save as `process_all_datasets.sh`:
-
-```bash
-#!/bin/bash
-
-# Configuration
-PYTHON_BIN="/home/user/python3.11/bin/python"
-PIPELINE_SCRIPT="Automated_Quality_Assessment_Pipeline/run_quality_pipeline.py"
-BASE_DATA_DIR="/data"
-BASE_RESULTS_DIR="/results"
-
-# Define datasets
-declare -A DATASETS
-DATASETS=(
-    ["REFUGE"]="REFUGE/All"
-    ["ORIGA"]="ORIGA/All"
-    ["PAPILA"]="PAPILA/Processed/Expert1"
-    ["G1020"]="G1020/All"
-    ["NEW_DATASET"]="NEW_DATASET"
-)
-
-# Process each dataset
-for dataset in "${!DATASETS[@]}"; do
-    echo "=========================================="
-    echo "Processing: $dataset"
-    echo "=========================================="
-    
-    IMG_PATH="$BASE_DATA_DIR/${DATASETS[$dataset]}/images"
-    OUTPUT_DIR="$BASE_RESULTS_DIR/${dataset}_Quality_Assessment_Aug3_Weight09"
-    
-    if [ ! -d "$IMG_PATH" ]; then
-        echo "WARNING: Image directory not found: $IMG_PATH"
-        continue
-    fi
-    
-    $PYTHON_BIN $PIPELINE_SCRIPT \
-        --dataset $dataset \
-        --img-path "$IMG_PATH" \
-        --output "$OUTPUT_DIR" \
-        --python-bin "$PYTHON_BIN"
-    
-    if [ $? -eq 0 ]; then
-        echo "✓ $dataset completed successfully"
-    else
-        echo "✗ $dataset failed"
-    fi
-    
-    echo ""
-done
-
-echo "All datasets processed!"
-```
-
-Make executable and run:
-```bash
-chmod +x process_all_datasets.sh
-./process_all_datasets.sh
-```
-
----
-
-## 📝 Best Practices
-
-### Before Processing
-
-1. ✅ **Verify image quality**: Ensure input images are fundus images with reasonable quality
-2. ✅ **Check disk space**: Allow ~2GB per 1000 images
-3. ✅ **Use permanent storage**: Avoid temporary directories that may be cleared
-4. ✅ **Descriptive naming**: Use clear dataset names for easy identification
-
-
----
-
-
-
----
-
-## 🆘 Support & Contact
-
-### Getting Help
-
-1. **Check this README** for common issues and solutions
-2. **Review log files** for error messages
-3. **Inspect output files** to identify where pipeline failed
-4. **Test with small subset** to isolate issues
-
-### Reporting Issues
-
-When reporting issues, please include:
-- Command used
-- Full error message
-- Log file content
-- System information (OS, GPU, Python version)
-- Sample images (if relevant)
-
----
+Exact numerical reproducibility can still depend on the PyTorch version,
+hardware, CUDA/cuDNN implementation, and execution environment.
 
 ## Citation
 
-If you use this pipeline in your research, please cite:
+If this repository contributes to your research, please cite the associated
+paper when its final bibliographic information is available:
 
 ```bibtex
-@article{Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks,
+@article{liu2026depthineyes,
   title={Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks},
-  author={LIU Kai, et al},
-  journal={IEEE Trans},
-  year={2026}
+  author={Liu, Kai and others},
+  year={2026},
+  note={un-avaliable now}
 }
 ```
 
-Also cite the DepthAnything V2 model:
+Please also cite Depth Anything V2:
 
 ```bibtex
-@article{depth_anything_v2,
+@article{yang2024depthanythingv2,
   title={Depth Anything V2},
   author={Yang, Lihe and Kang, Bingyi and Huang, Zilong and Zhao, Zhen and Xu, Xiaogang and Feng, Jiashi and Zhao, Hengshuang},
-  journal={arXiv:2406.09414},
+  journal={arXiv preprint arXiv:2406.09414},
   year={2024}
 }
 ```
 
----
+## License
 
-## 📄 License
+This project is distributed under the Apache-2.0 license. See [LICENSE](LICENSE)
+for the complete text.
 
-This pipeline is provided under the Apache-2.0 license.
+## Acknowledgements
 
----
-
-## Version History
-
-### Version 1.0 (January 2026)
-- Initial release
-- Complete automated pipeline
-- Support for multiple datasets
-- Comprehensive analysis and export
-- Optimized parameters (aug=3, weight=0.9, seed=14)
-
----
-
-## Additional Resources
-
-### Related Documentation
-
-- **DepthAnything V2**: [Original repository](https://github.com/DepthAnything/Depth-Anything-V2)
-- **Quality Metrics**: See `depth_quality_metrics.py` in `quality_metrics_dev/`
-- **Test-Time Augmentation**: See `run_with_quality.py` implementation
-
-### Recommended Reading
-
-1. **Monocular Depth Estimation**: Understanding single-image depth prediction
-2. **Test-Time Augmentation**: Improving prediction robustness
-3. **Quality Metrics**: Confidence and smoothness in depth estimation
-4. **Fundus Image Analysis**: Domain-specific considerations
-
----
-
-**End of Documentation**
-
-For questions or suggestions, please refer to the project repository or contact the maintainers.
+This project uses ideas and model components from
+[Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2).
+Please consult the upstream repository for the original model documentation,
+pretrained-model details, and licensing information.
