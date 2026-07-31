@@ -1,4 +1,4 @@
-# Automated Quality Assessment Pipeline for Fundus Image Depth Estimation
+# Fundus Image Depth Estimation
 
 **Version:** 1.0  
 **Date:** January 2026  
@@ -26,24 +26,17 @@
 
 ## 🎯 Overview
 
-This automated pipeline provides end-to-end quality assessment for depth estimation from fundus images using **DepthAnything V2** with Test-Time Augmentation (TTA). 
+This automated pipeline provides end-to-end depth estimation from fundus images with multi-view augmentations. 
 
 ### Key Features
 
-- ✅ **Fully Automated**: One command processes entire dataset from images to analysis reports
 - 📊 **Comprehensive Quality Metrics**: Confidence scores + Edge-aware smoothness
-- 🔄 **Test-Time Augmentation**: 3 pixel-level augmentations + polar coordinate transformation
-- 📈 **Statistical Analysis**: Detailed statistics, visualizations, and quality classifications
-- 💾 **Multiple Export Formats**: CSV, JSON, TXT reports, PNG visualizations
-- ⚙️ **Highly Configurable**: Customizable paths and parameters
-- 🔁 **Reusable**: Easy to apply to new datasets with minimal configuration
+- 🔄 **Test-Time Augmentation**: 3 augmentations + polar transformation
 
 ### What It Does
 
-1. **Depth Estimation** with ensemble TTA (4 augmented predictions per image)
+1. **Depth Estimation** with ensemble TTA (multiple augmented predictions per image)
 2. **Quality Assessment** using confidence and smoothness metrics
-3. **Statistical Analysis** with comprehensive visualizations
-4. **Export** results to multiple formats (CSV, JSON, TXT, PNG)
 
 ---
 
@@ -52,11 +45,11 @@ This automated pipeline provides end-to-end quality assessment for depth estimat
 ### 1. Depth Estimation Module (`run_with_quality.py`)
 
 - **Model**: DepthAnything V2 (ViT-B encoder)
-- **Input Size**: 518×518 pixels
+- **Input Size**: 256×256 pixels
 - **Augmentations**:
-  - 3 pixel-level augmentations (GaussNoise, GaussianBlur, BrightnessContrast, etc.)
+  - multiple augmentations (GaussNoise, GaussianBlur, BrightnessContrast, etc.)
   - 1 mandatory polar coordinate transformation
-- **Ensemble**: Mean aggregation across 4 depth predictions
+- **Ensemble**: Mean aggregation across depth predictions
 
 ### 2. Quality Assessment Module
 
@@ -76,43 +69,9 @@ This automated pipeline provides end-to-end quality assessment for depth estimat
 Generates:
 - Comprehensive statistics (mean, std, median, quartiles, CV, skewness, kurtosis)
 - Quality classification (Excellent ≥0.75, Good 0.65-0.75, Fair 0.55-0.65, Poor <0.55)
-- Correlation analysis between metrics
-- Top 10 highest/lowest quality samples
-- Multi-panel visualizations (6 plots)
-
-### 4. Export Module (`export_*_scores.py`)
-
-Produces:
-- CSV file with all scores and quality levels
-- Detailed analysis report (TXT)
-- Poor quality samples list
-- JSON export with complete statistics
 
 ---
 
-## 🔬 Quality Metrics
-
-### Confidence Score
-
-Measures the **agreement** between multiple augmented predictions:
-- **High confidence** (>0.7): Consistent predictions across augmentations
-- **Medium confidence** (0.5-0.7): Moderate variance in predictions
-- **Low confidence** (<0.5): High disagreement, uncertain depth estimation
-
-### Edge-Aware Smoothness Score
-
-Evaluates **depth map quality** while preserving natural structures:
-- **High smoothness** (>0.95): Clean depth maps with minimal artifacts
-- **Medium smoothness** (0.90-0.95): Acceptable quality with minor noise
-- **Low smoothness** (<0.90): Significant artifacts or noise
-
-### Combined Quality Score
-
-Final score combining both metrics (90% confidence + 10% smoothness):
-- **Excellent** (≥0.75): High-quality depth estimation, reliable for downstream tasks
-- **Good** (0.65-0.75): Good quality, suitable for most applications
-- **Fair** (0.55-0.65): Acceptable quality, may need review
-- **Poor** (<0.55): Low quality, should be flagged or excluded
 
 ---
 
@@ -228,13 +187,6 @@ PYTHON_BIN="/path/to/python"  # Optional
 # 3. Confirm when prompted
 ```
 
-**Features**:
-- ✅ Easy configuration by editing file
-- ✅ No need to type long paths
-- ✅ Validates input before running
-- ✅ Shows image count
-- ✅ Asks for confirmation
-- ✅ Provides next steps after completion
 
 #### 2. Batch Processing (`batch_process_example.sh`)
 
@@ -349,33 +301,6 @@ image001,0.684200,0.649100,0.935100,Good
 image002,0.756300,0.723400,0.952900,Excellent
 ...
 ```
-
-#### 5. Visualization (`*_quality_analysis_visualization.png`)
-
-6-panel figure containing:
-- **Panel 1**: Combined score distribution (histogram)
-- **Panel 2**: Box plot comparison (combined, confidence, smoothness)
-- **Panel 3**: Confidence score distribution
-- **Panel 4**: Confidence vs Smoothness scatter plot
-- **Panel 5**: Smoothness score distribution
-- **Panel 6**: Quality classification pie chart
-
-#### 6. JSON Export (`*_quality_analysis.json`)
-
-Complete analysis results including:
-- Statistics for all three metrics
-- Quality classification counts
-- Correlation coefficients
-- Top 10 and bottom 10 samples
-
-#### 7. Analysis Report (`*_Analysis_Report.txt`)
-
-Comprehensive text report with:
-- Score statistics (mean, std, median, range, quartiles, CV, skewness, kurtosis)
-- Quality distribution percentages
-- Top 10 highest quality samples
-- Bottom 10 lowest quality samples
-- Correlation analysis
 
 ---
 
@@ -779,58 +704,10 @@ chmod +x process_all_datasets.sh
 3. ✅ **Use permanent storage**: Avoid temporary directories that may be cleared
 4. ✅ **Descriptive naming**: Use clear dataset names for easy identification
 
-### During Processing
-
-1. ✅ **Monitor progress**: Check log files periodically
-2. ✅ **System resources**: Ensure GPU is not overloaded
-3. ✅ **Backup**: Consider backing up results for large datasets
-
-### After Processing
-
-1. ✅ **Review statistics**: Check mean scores and quality distribution
-2. ✅ **Inspect poor quality**: Review flagged samples manually
-3. ✅ **Compare datasets**: Use JSON exports for cross-dataset comparison
-4. ✅ **Document**: Keep notes on processing dates and any issues encountered
-
-### For Publications
-
-1. ✅ **Report parameters**: Include all processing parameters in methods section
-2. ✅ **Quality metrics**: Report mean ± std for all three scores
-3. ✅ **Quality distribution**: Include percentage breakdown by quality level
-4. ✅ **Exclusion criteria**: Document which samples were excluded and why
-5. ✅ **Reproducibility**: Save pipeline version and all parameters
 
 ---
 
-## 📊 Performance Benchmarks
 
-### Processing Speed (with NVIDIA GPU)
-
-| Dataset | Images | GPU | Time | Speed |
-|---------|--------|-----|------|-------|
-| REFUGE | 1200 | V100 | 4.5 min | 0.22 sec/img |
-| ORIGA | 650 | V100 | 2.4 min | 0.22 sec/img |
-| G1020 | 778 | V100 | 2.0 min | 0.15 sec/img |
-| PAPILA | 488 | V100 | 1.8 min | 0.22 sec/img |
-
-### Analysis Speed
-
-| Task | Dataset Size | Time |
-|------|--------------|------|
-| Statistical Analysis | 1200 samples | ~10 sec |
-| Visualization | 1200 samples | ~15 sec |
-| CSV Export | 1200 samples | ~5 sec |
-
-### Storage Requirements
-
-| Component | Size per Image |
-|-----------|----------------|
-| Depth map (PNG) | ~50-100 KB |
-| Quality report (TXT) | ~0.5 KB |
-| Confidence map (PNG) | ~50-150 KB |
-| **Total per image** | **~100-250 KB** |
-
-For 1000 images: **~100-250 MB**
 
 ---
 
