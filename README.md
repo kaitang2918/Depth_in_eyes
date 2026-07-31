@@ -1,4 +1,4 @@
-# Fundus Image Depth Estimation
+# Depth in Eyes: Anatomy-Aware Depth Cues for Boosting Retinal Image Analysis Tasks
 
 **Version:** 1.0  
 **Date:** January 2026  
@@ -23,18 +23,17 @@
 
 ## 🎯 Overview
 
-This automated pipeline provides end-to-end depth estimation from fundus images with multi-view augmentations. 
+This automated pipeline provides end-to-end depth estimation from fundus images to Boosting Retinal Image Analysis Tasks. 
 
 ### Key Features
 
 - 📊 **Comprehensive Quality Metrics**: Confidence scores + Edge-aware smoothness
-- 🔄 **Test-Time Augmentation**: 3 augmentations + polar transformation
+- 🔄 **Test-Time Augmentation**: multiple augmentations + polar transformation
 
 ### What It Does
 
-1. **Depth Estimation** with ensemble TTA (multiple augmented predictions per image)
+1. **Depth Estimation** with ensemble Training-time and Test-time adaptation
 2. **Quality Assessment** using confidence and smoothness metrics
-
 
 
 ---
@@ -75,7 +74,7 @@ cd /path/to/Depth-Anything-V2-main/
 # - README.md (this file)
 ```
 
-**Note**: The pipeline automatically uses the existing `run_with_quality.py` and quality metrics modules from the `quality_metrics_dev` directory.
+**Note**: The pipeline automatically uses the existing `run.py` and quality metrics modules from the `quality_metrics_dev` directory.
 
 ---
 
@@ -665,7 +664,7 @@ Also cite the DepthAnything V2 model:
 
 ## 📄 License
 
-This pipeline is provided under the same license as the Depth-Anything-V2 project.
+This pipeline is provided under the same license as the Depth-Anything-serials project.
 
 ---
 
