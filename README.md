@@ -27,8 +27,8 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
 
 ### Key Features
 
-- 📊 **Comprehensive Quality Metrics**: Confidence scores + Edge-aware smoothness
-- 🔄 **Test-Time Augmentation**: multiple augmentations + polar transformation
+- 📊 **Quality Metrics**: Confidence scores + Edge-aware smoothness
+- 🔄 **Multi-view Augmentation**: multiple augmentations + polar transformation
 
 ### What It Does
 
@@ -39,12 +39,6 @@ This automated pipeline provides end-to-end depth estimation from fundus images 
 ---
 
 ## 📦 Installation & Requirements
-
-### System Requirements
-
-- **GPU**: NVIDIA GPU with CUDA support (recommended)
-- **RAM**: 16GB+ recommended for large datasets
-- **Storage**: ~2GB per 1000 images (including depth maps and quality reports)
 
 ### Python Dependencies
 
@@ -74,7 +68,6 @@ cd /path/to/Depth-Anything-V2-main/
 # - README.md (this file)
 ```
 
-**Note**: The pipeline automatically uses the existing `run.py` and quality metrics modules from the `quality_metrics_dev` directory.
 
 ---
 
@@ -82,7 +75,7 @@ cd /path/to/Depth-Anything-V2-main/
 
 ### Basic Usage
 
-**Method 1: Easy Script (Recommended for Beginners)** ⭐
+**Method 1: Easy Script (Recommended for Beginners)** 
 
 Edit the configuration and run:
 
@@ -114,7 +107,7 @@ python run_quality_pipeline.py \
 
 For easier usage, two shell scripts are provided:
 
-#### 1. Single Dataset Processing (`run_single_dataset.sh`) ⭐
+#### 1. Single Dataset Processing (`run_single_dataset.sh`) 
 
 **Purpose**: Process one dataset by editing configuration in the script (no long command-line typing)
 
@@ -182,7 +175,7 @@ img-path/
 
 ---
 
-## 📂 Output Files
+## Output Files
 
 ### Directory Structure
 
@@ -236,7 +229,7 @@ Smoothness Score: 0.9351
 
 ---
 
-## ⚙️ Advanced Configuration
+## Advanced Configuration
 
 ### Modifying Processing Parameters
 
@@ -501,7 +494,7 @@ python run_quality_pipeline.py \
 
 ---
 
-## 🔄 Reusing for New Datasets
+## Reusing for New Datasets
 
 ### Step-by-Step Guide
 
@@ -636,7 +629,7 @@ When reporting issues, please include:
 
 ---
 
-## 📜 Citation
+## Citation
 
 If you use this pipeline in your research, please cite:
 
@@ -668,7 +661,7 @@ This pipeline is provided under the same license as the Depth-Anything-serials p
 
 ---
 
-## 🔄 Version History
+## Version History
 
 ### Version 1.0 (January 2026)
 - Initial release
@@ -679,7 +672,7 @@ This pipeline is provided under the same license as the Depth-Anything-serials p
 
 ---
 
-## 📚 Additional Resources
+## Additional Resources
 
 ### Related Documentation
 
