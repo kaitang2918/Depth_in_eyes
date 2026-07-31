@@ -23,15 +23,15 @@ The automated pipeline uses optimized parameters determined through extensive te
 
 #### Model Selection (`encoder`)
 
-| Value | Description | Model Size | Speed | Quality |
-|-------|-------------|------------|-------|---------|
-| `vits` | Small variant | ~25M params | Fastest | Good |
-| `vitb` | Base variant (default) | ~97M params | Moderate | Better |
-| `vitl` | Large variant | ~335M params | Slowest | Best |
+| Value | Description | Model Size | Speed | 
+|-------|-------------|------------|-------|
+| `vits` | Small variant | ~25M params | Fastest | 
+| `vitb` | Base variant (default) | ~97M params | Moderate |  
+| `vitl` | Large variant | ~335M params | Slowest  |
 
 **Recommendation**: Use `vitb` for balance of speed and quality
 
-#### Test-Time Augmentation (`num_augmentations`)
+#### num_augmentations
 
 - **Range**: 0-10
 - **Default**: 3
@@ -188,15 +188,6 @@ If encountering CUDA out of memory errors:
 3. **Process fewer augmentations**: Reduce `num_augmentations`
 4. **Process in batches**: Split dataset into smaller groups
 
-### Processing Speed vs Quality Trade-offs
-
-| Configuration | Speed | Quality | Use Case |
-|---------------|-------|---------|----------|
-| vits, aug=0 | Fastest | Basic | Quick check |
-| vitb, aug=1 | Fast | Good | Rapid assessment |
-| vitb, aug=3 | Moderate | Better | Production (default) |
-| vitb, aug=5 | Slow | Best | High accuracy |
-| vitl, aug=5 | Slowest | Maximum | Research |
 
 ---
 
