@@ -27,12 +27,8 @@ visualization, and optional confidence/smoothness-based quality assessment.
 .
 ├── run.py                    # Batch depth estimation and quality assessment
 ├── run_depth_estimation.sh   # Configurable shell wrapper
-├── app.py                    # Gradio interactive demo
 ├── requirements.txt          # Main Python dependencies
-├── checkpoints/              # Depth Anything V2 checkpoints
-├── Depth_LM/                 # Model implementation used by run.py
-├── metric_depth/             # Metric-depth utilities
-└── assets/examples/          # Demo example images
+└── Dataset/STU29             # 29 classes abnormal fundus dataset
 ```
 
 ## Requirements
