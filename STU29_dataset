@@ -1,9 +1,9 @@
-This in-house dataset (Named in STU28) is collected and annotated for the research presented in our paper, and is made publicly available to the research community.
+This in-house dataset (Named in STU29) is collected and annotated for the research presented in our paper, and is made publicly available to the research community.
 
 ## Dataset Overview
 
 - Total images: 545 color fundus photographs
-- Categories: 28 classes in total, covering 1 normal control and 27 types of fundus diseases and abnormal conditions
+- Categories: 29 classes in total, covering 1 normal control and 28 types of fundus diseases and abnormal conditions
 - Segmentation: OD and OC pixel-level labels
 - Source: Shantou International Eye Center, Shantou, China
 - Annotation: All images are collected and expertly annotated by board-certified ophthalmologists
@@ -38,3 +38,4 @@ This in-house dataset (Named in STU28) is collected and annotated for the resear
 26. Maculopathy
 27. Epiretinal membrane (ERM)
 28. Pathological myopia
+29.Macular hole (MH)
