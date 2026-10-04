@@ -1,0 +1,40 @@
+This in-house dataset (Named in STU28) is collected and annotated for the research presented in our paper, and is made publicly available to the research community.
+
+## Dataset Overview
+
+- Total images: 545 color fundus photographs
+- Categories: 28 classes in total, covering 1 normal control and 27 types of fundus diseases and abnormal conditions
+- Segmentation: OD and OC pixel-level labels
+- Source: Shantou International Eye Center, Shantou, China
+- Annotation: All images are collected and expertly annotated by board-certified ophthalmologists
+
+## Full Category List
+
+1. Normal
+2. Tessellated fundus
+3. Large optic cup
+4. Mild diabetic retinopathy (DR1)
+5. Moderate diabetic retinopathy (DR2)
+6. Severe diabetic retinopathy (DR3)
+7. Suspected glaucoma
+8. Optic atrophy
+9. Retinitis pigmentosa
+10. Bietti crystalline dystrophy
+11. Myelinated nerve fiber
+12. Fundus neoplasm
+13. Branch retinal vein occlusion (BRVO)
+14. Central retinal vein occlusion (CRVO)
+15. Massive hard exudates
+16. Yellow-white flecks
+17. Cotton-wool spots
+18. Chorioretinal atrophy / coloboma
+19. Preretinal hemorrhage
+20. Fibrosis
+21. Laser spots
+22. Retinal artery occlusion (RAO)
+23. Rhegmatogenous retinal detachment (RRD)
+24. Central serous chorioretinopathy (CSCR)
+25. Vogt-Koyanagi-Harada (VKH) disease
+26. Maculopathy
+27. Epiretinal membrane (ERM)
+28. Pathological myopia
