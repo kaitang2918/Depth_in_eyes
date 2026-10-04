@@ -2,7 +2,8 @@ This in-house dataset (Named in STU29) is collected and annotated for the resear
 
 ## Dataset Overview
 
-- Total images: 545 color fundus photographs
+
+- Total images: 545 color fundus images
 - Categories: 29 classes in total, covering 1 normal control and 28 types of fundus diseases and abnormal conditions
 - Segmentation: OD and OC pixel-level labels
 - Source: Shantou International Eye Center, Shantou, China
@@ -38,4 +39,7 @@ This in-house dataset (Named in STU29) is collected and annotated for the resear
 26. Maculopathy
 27. Epiretinal membrane (ERM)
 28. Pathological myopia
-29.Macular hole (MH)
+29. Macular hole (MH)
+
+## Notes
+V1 release (2026-10-4): All segmentation labels are available with a partial set of raw images. Full raw images will be released following paper publication.
